@@ -7345,21 +7345,35 @@ function ab.build(ac)
 				end
 			end)
 		end
-		if az.gone(aF) then
-			return
-		end
 		pcall(function()
 			if aF.states and aF.states.rappeling and aF.states.rappeling.set then
 				aF.states.rappeling:set(false)
 			end
 		end)
+		local aH = aF.owner
+		if aH and aH.states then
+			if aH.states.climbing and aH.states.climbing.set then
+				pcall(function()
+					aH.states.climbing:set(0)
+				end)
+			end
+			if aH.states.vault and aH.states.vault.set then
+				pcall(function()
+					aH.states.vault:set(0)
+				end)
+			end
+		end
 		pcall(function()
 			if aF.owner and type(aF.stop_rappel_mode) == "function" then
 				aF:stop_rappel_mode(aF.owner)
-			elseif aF.move_position and aF.move_position.Parent then
-				aF.move_position.Parent = nil
 			end
 		end)
+		if aF.move_position then
+			pcall(function()
+				aF.move_position.Attachment0 = nil
+				aF.move_position.Parent = nil
+			end)
+		end
 		if aF._vaultInjected and typeof(aF.instance) == "Instance" and aF.instance.Parent then
 			pcall(function()
 				aF.instance:Destroy()
@@ -7433,7 +7447,7 @@ function ab.build(ac)
 			LPH_ATTRIBUTES(VM(NONE))
 		if aG == az.hook then
 			if not ag("flight", false) or az.gone(aG) then
-				az.hook = nil
+				az.stop()
 				return
 			end
 			aG.rappel_time = 1
@@ -7450,7 +7464,7 @@ function ab.build(ac)
 			LPH_ATTRIBUTES(VM(NONE))
 			if type(aH) == "table" and az.gone(aH) then
 				if aH == az.hook then
-					az.hook = nil
+					az.stop()
 				end
 				return
 			end
@@ -7493,7 +7507,9 @@ function ab.build(ac)
 			aL = az.hook
 		end
 		if not (aL and aL.move_position) or az.gone(aL) then
-			az.hook = nil
+			if az.hook then
+				az.stop()
+			end
 			return
 		end
 		local aM = math.clamp(tonumber(aK) or 0.016, 0, 0.05)
