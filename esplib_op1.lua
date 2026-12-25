@@ -582,14 +582,18 @@ local ESPConfig = {
     }
 }
 
-local function DeepCopy(tbl)
+local function DeepCopy(tbl, seen)
     if type(tbl) ~= "table" then
         return tbl
     end
-
+    seen = seen or {}
+    if seen[tbl] then
+        return seen[tbl]
+    end
     local copy = {}
+    seen[tbl] = copy
     for key, value in pairs(tbl) do
-        copy[key] = DeepCopy(value)
+        copy[DeepCopy(key, seen)] = DeepCopy(value, seen)
     end
     return copy
 end
