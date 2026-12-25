@@ -10,4 +10,6 @@ elseif game.PlaceId == 72920620366355 then
   load("op1_loader")
 elseif game.PlaceId == 114234929420007 then
   load("bloxstrike")
+elseif game.PlaceId == 112731528776884 or game.GameId == 9641502068 then
+  load("knifeduels")
 end
