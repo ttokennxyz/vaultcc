@@ -6842,112 +6842,151 @@ function ae.build(al)
 		end
 	end)
 
-	if ad.GunFxRemote and ad.GunFxRemote:IsA("RemoteEvent") then
-		a7[#a7 + 1] = ad.GunFxRemote.OnClientEvent:Connect(function(bj, bk)
-			if bj and bj == ap.Character then
-				return
-			end
-			if typeof(bk) == "Vector3" then
-				a3[#a3 + 1] = { pos = bk, t = os.clock() }
-				if #a3 > 12 then
-					table.remove(a3, 1)
-				end
-				local bl = typeof(bj) == "Instance" and ad.getOwner(bj) or nil
-				if not bl or ad.isEnemy(bj, bl, am("ESPIgnoreTeam", false)) then
-					bh(bk, "Shot", bl, true)
-				end
-			end
-		end)
+	local function bj(bk, bl)
+		if bk and bk:IsA("BaseRemoteEvent") then
+			a7[#a7 + 1] = bk.OnClientEvent:Connect(bl)
+		end
 	end
 
-	if ad.FogShotRemote and ad.FogShotRemote:IsA("RemoteEvent") then
-		a7[#a7 + 1] = ad.FogShotRemote.OnClientEvent:Connect(function(bj, bk, bl)
-			local bm = (type(bj) == "number" and bj) or (type(bk) == "number" and bk) or nil
-			local bn = (typeof(bk) == "Vector3" and bk) or (typeof(bj) == "Vector3" and bj) or (typeof(bl) == "Vector3" and bl) or nil
-			if not bn and type(bk) == "table" then
-				bn = bk.origin or bk.pos
+	bj(ad.GunFxRemote, function(bk, bl)
+		if bk and bk == ap.Character then
+			return
+		end
+		if typeof(bl) == "Vector3" then
+			a3[#a3 + 1] = { pos = bl, t = os.clock() }
+			if #a3 > 12 then
+				table.remove(a3, 1)
 			end
-			local bo = bm and ab:GetPlayerByUserId(bm) or nil
-			if bn then
-				bh(bn, "Shot", bo, true)
+			local bm = typeof(bk) == "Instance" and ad.getOwner(bk) or nil
+			if not bm or ad.isEnemy(bk, bm, am("ESPIgnoreTeam", false)) then
+				bh(bl, "Shot", bm, true)
 			end
-		end)
-	end
+		end
+	end)
 
-	if ad.FogCtlRemote and ad.FogCtlRemote:IsA("RemoteEvent") then
-		a7[#a7 + 1] = ad.FogCtlRemote.OnClientEvent:Connect(function(bj, bk, bl, bm)
-			if bj == "ghost" then
-				local bn = (typeof(bk) == "Vector3" and bk) or (typeof(bl) == "Vector3" and bl) or (typeof(bm) == "Vector3" and bm)
-				local bo = (type(bk) == "number" and bk) or (type(bl) == "number" and bl)
-				local bp = bo and ab:GetPlayerByUserId(bo) or nil
-				if bn then
-					bh(bn, "Step", bp, true)
+	
+	bj(ad.FogNoiseRemote, function(bk, bl, bm, bn)
+		local bo = (typeof(bk) == "Vector3" and bk)
+			or (typeof(bl) == "Vector3" and bl)
+			or (typeof(bm) == "Vector3" and bm)
+			or (typeof(bn) == "Vector3" and bn)
+		if not bo then
+			return
+		end
+		local bp = (type(bk) == "number" and bk > 1000 and bk)
+			or (type(bl) == "number" and bl > 1000 and bl)
+			or (type(bm) == "number" and bm > 1000 and bm)
+			or (type(bn) == "number" and bn > 1000 and bn)
+		local bq = bp and ab:GetPlayerByUserId(bp) or nil
+		bh(bo, "Step", bq, false)
+	end)
+
+	bj(ad.FogShotRemote, function(bk, bl, bm)
+		local bn = (type(bk) == "number" and bk) or (type(bl) == "number" and bl) or nil
+		local bo = (typeof(bl) == "Vector3" and bl) or (typeof(bk) == "Vector3" and bk) or (typeof(bm) == "Vector3" and bm) or nil
+		if not bo and type(bl) == "table" then
+			bo = bl.origin or bl.pos
+		end
+		local bp = bn and ab:GetPlayerByUserId(bn) or nil
+		if bo then
+			bh(bo, "Shot", bp, true)
+		end
+	end)
+
+	bj(ad.FogCtlRemote, function(bk, bl, bm, bn)
+		if bk == "ghost" then
+			local bo = (typeof(bl) == "Vector3" and bl) or (typeof(bm) == "Vector3" and bm) or (typeof(bn) == "Vector3" and bn)
+			local bp = (type(bl) == "number" and bl) or (type(bm) == "number" and bm)
+			local bq = bp and ab:GetPlayerByUserId(bp) or nil
+			if bo then
+				bh(bo, "Step", bq, true)
+			end
+		end
+	end)
+
+	bj(ad.WallReplayRemote, function(bk, bl, bm)
+		if typeof(bm) == "Vector3" then
+			bh(bm, "Impact", nil, false)
+		end
+	end)
+
+	
+	local bk = setmetatable({}, { __mode = "k" })
+	local function bl()
+		local bm = ad.getBodyFolder()
+		if bm and not bk[bm] then
+			bk[bm] = true
+			a7[#a7 + 1] = bm.ChildRemoved:Connect(function(bn)
+				if not bn:IsA("Model") or not am("ESPFogAudio", false) then
+					return
 				end
-			end
-		end)
-	end
-
-	if ad.WallReplayRemote and ad.WallReplayRemote:IsA("RemoteEvent") then
-		a7[#a7 + 1] = ad.WallReplayRemote.OnClientEvent:Connect(function(bj, bk, bl)
-			if typeof(bl) == "Vector3" then
-				bh(bl, "Impact", nil, false)
-			end
-		end)
+				local bo = ad.getOwner(bn)
+				if not ad.isEnemy(bn, bo, am("ESPIgnoreTeam", false)) then
+					return
+				end
+				local bp = bn:FindFirstChild("HumanoidRootPart") or bn:FindFirstChild("Torso") or bn.PrimaryPart
+				if bp then
+					local bq = bo and bo.DisplayName or bn.Name
+					a6[bo or bn] = { name = bq, pos = bp.Position, t = os.clock() }
+					bh(bp.Position, "Lost", bo, true)
+				end
+			end)
+		end
 	end
 
 	function ae.applyESP()
 		if not as then
 			return
 		end
-		local bj = am("ESPMaster", false)
-		as.Enabled = bj
+		local bm = am("ESPMaster", false)
+		as.Enabled = bm
 		as.Players = false
 		as.LocalPlayer = false
 		as.MaxDistance = tonumber(an("ESPMaxDistance", 0)) or 0
 		as.FlagProvider = am("ESPFlags", false) and aD or nil
 
-		local bk = am("ESPIgnoreTeam", false)
-		local bl = am("ESPDummies", true)
-		as.CollectTargets = function(bm)
-			if not bj then
+		local bn = am("ESPIgnoreTeam", false)
+		local bo = am("ESPDummies", true)
+		as.CollectTargets = function(bp)
+			if not bm then
 				return
 			end
-			local bn = os.clock()
-			local bo = ad.collectTargets({
+			local bq = os.clock()
+			local br = ad.collectTargets({
 				players = true,
-				dummies = bl,
-				ignoreTeam = bk,
+				dummies = bo,
+				ignoreTeam = bn,
 			})
-			for bp, bq in ipairs(bo) do
-				local br = bq.model
-				local bs = bq.player and bq.player.DisplayName or br.Name
-				bm[br] = {
-					name = bs,
-					owner = bq.player,
+			for bs, bt in ipairs(br) do
+				local bu = bt.model
+				local bv = bt.player and bt.player.DisplayName or bu.Name
+				bp[bu] = {
+					name = bv,
+					owner = bt.player,
 					Cheap = false,
 				}
-				local bt = br:FindFirstChild("HumanoidRootPart") or br:FindFirstChild("Torso") or br.PrimaryPart
-				if bt then
-					a6[bq.player or bq.bodyId or br] = {
-						name = bs,
-						pos = bt.Position,
-						t = bn,
+				local bw = bu:FindFirstChild("HumanoidRootPart") or bu:FindFirstChild("Torso") or bu.PrimaryPart
+				if bw then
+					a6[bt.player or bt.bodyId or bu] = {
+						name = bv,
+						pos = bw.Position,
+						t = bq,
 					}
 				end
 			end
 
-			local bp = math.clamp(tonumber(an("ESPFogDuration", 5)) or 5, 1, 15)
+			local bs = math.clamp(tonumber(an("ESPFogDuration", 5)) or 5, 1, 15)
 			if am("ESPFogAudio", false) then
-				for bq = #a5, 1, -1 do
-					local br = a5[bq]
-					if bn - br.t > bp then
-						bd(br)
-						table.remove(a5, bq)
+				for bt = #a5, 1, -1 do
+					local bu = a5[bt]
+					if bq - bu.t > bs then
+						bd(bu)
+						table.remove(a5, bt)
 					else
-						bc(br)
-						if br.proxy and br.proxy.Parent then
-							bm[br.proxy] = {
-								name = string.format("%s [%s]", br.label or "?", br.kind or "Step"),
+						bc(bu)
+						if bu.proxy and bu.proxy.Parent then
+							bp[bu.proxy] = {
+								name = string.format("%s [%s]", bu.label or "?", bu.kind or "Step"),
 								Cheap = false,
 								NonHuman = true,
 								NoStatus = true,
@@ -6957,8 +6996,8 @@ function ae.build(al)
 					end
 				end
 			elseif #a5 > 0 then
-				for bq, br in ipairs(a5) do
-					bd(br)
+				for bt, bu in ipairs(a5) do
+					bd(bu)
 				end
 				table.clear(a5)
 			end
@@ -7020,41 +7059,42 @@ function ae.build(al)
 		end
 	end
 
-	local bj = 0
+	local bm = 0
 	function ae.step()
 		LPH_ATTRIBUTES(VM(NONE))
-		local bk = os.clock()
-		if bk - bj >= 0.15 then
-			bj = bk
+		local bn = os.clock()
+		if bn - bm >= 0.15 then
+			bm = bn
+			bl()
 			ae.applyESP()
 			a2()
 
 			
-			local bl = ad.collectTargets({
+			local bo = ad.collectTargets({
 				players = true,
 				dummies = am("ESPDummies", true),
 				ignoreTeam = am("ESPIgnoreTeam", false),
 			})
-			for bm, bn in ipairs(bl) do
-				local bo = bn.model
-				local bp = bo:FindFirstChild("HumanoidRootPart") or bo:FindFirstChild("Torso") or bo.PrimaryPart
-				if bp then
-					local bq = bn.player or bn.bodyId or bo
-					local br = bn.player and bn.player.DisplayName or bo.Name
-					a6[bq] = {
-						name = br,
-						pos = bp.Position,
-						t = bk,
+			for bp, bq in ipairs(bo) do
+				local br = bq.model
+				local bs = br:FindFirstChild("HumanoidRootPart") or br:FindFirstChild("Torso") or br.PrimaryPart
+				if bs then
+					local bt = bq.player or bq.bodyId or br
+					local bu = bq.player and bq.player.DisplayName or br.Name
+					a6[bt] = {
+						name = bu,
+						pos = bs.Position,
+						t = bn,
 					}
 				end
 			end
 		end
 
-		local bl = am("fullbright", false)
-		local bm = am("customlighting", false)
-		if bl or bm then
+		local bo = am("fullbright", false)
+		local bp = am("customlighting", false)
+		if bo or bp then
 			aF()
-			if bm then
+			if bp then
 				aq.Brightness = tonumber(an("worldbrightness", 3)) or 3
 				aq.ClockTime = tonumber(an("worldclock", 12)) or 12
 				aq.GlobalShadows = am("worldshadows", false)
@@ -7063,7 +7103,7 @@ function ae.build(al)
 				aq.ColorShift_Top = an("worldcolorshift", Color3.fromRGB(255, 255, 255))
 				aq.ExposureCompensation = tonumber(an("worldexposure", 0.2)) or 0.2
 			end
-			if bl then
+			if bo then
 				aq.Ambient = Color3.fromRGB(220, 220, 220)
 				aq.OutdoorAmbient = Color3.fromRGB(220, 220, 220)
 				aq.Brightness = math.max(3.5, aq.Brightness)
@@ -7102,21 +7142,21 @@ function ae.build(al)
 		end
 
 		if am("customsky", false) then
-			local bn = ah[an("skybox", "Default")]
-			local bo = aq:FindFirstChildOfClass("Sky")
-			if bo and bn then
+			local bq = ah[an("skybox", "Default")]
+			local br = aq:FindFirstChildOfClass("Sky")
+			if br and bq then
 				if not aH then
 					aH = {
-						Bk = bo.SkyboxBk,
-						Dn = bo.SkyboxDn,
-						Ft = bo.SkyboxFt,
-						Lf = bo.SkyboxLf,
-						Rt = bo.SkyboxRt,
-						Up = bo.SkyboxUp,
+						Bk = br.SkyboxBk,
+						Dn = br.SkyboxDn,
+						Ft = br.SkyboxFt,
+						Lf = br.SkyboxLf,
+						Rt = br.SkyboxRt,
+						Up = br.SkyboxUp,
 					}
 				end
-				bo.SkyboxBk, bo.SkyboxDn, bo.SkyboxFt, bo.SkyboxLf, bo.SkyboxRt, bo.SkyboxUp = bn, bn, bn, bn, bn, bn
-			elseif not bn then
+				br.SkyboxBk, br.SkyboxDn, br.SkyboxFt, br.SkyboxLf, br.SkyboxRt, br.SkyboxUp = bq, bq, bq, bq, bq, bq
+			elseif not bq then
 				aI()
 			end
 		elseif aH then
@@ -7124,86 +7164,86 @@ function ae.build(al)
 		end
 	end
 
-	local function bk()
-		local bl = workspace.CurrentCamera
-		if not bl then
+	local function bn()
+		local bo = workspace.CurrentCamera
+		if not bo then
 			return
 		end
-		local bm = am("nofovoverride", false)
-		if bm then
+		local bp = am("nofovoverride", false)
+		if bp then
 			if not aP then
-				aQ = bl.FieldOfView
+				aQ = bo.FieldOfView
 				aP = true
 			end
 			if ap:GetAttribute("KillCamOn") == true or ap:GetAttribute("InGameMenu") == true then
 				return
 			end
-			local bn = math.clamp(tonumber(an("customfov", 90)) or 90, 60, 120)
-			local bo = bn
-			local bp = ap:GetAttribute("FPAimK")
-			if not am("nozoomfov", false) and type(bp) == "number" and bp > 0.02 then
-				local bq = 1 + 0.15 * math.clamp(bp, 0, 1)
-				bo = math.deg(math.atan(math.tan(math.rad(bn) * 0.5) / bq) * 2)
+			local bq = math.clamp(tonumber(an("customfov", 90)) or 90, 60, 120)
+			local br = bq
+			local bs = ap:GetAttribute("FPAimK")
+			if not am("nozoomfov", false) and type(bs) == "number" and bs > 0.02 then
+				local bt = 1 + 0.15 * math.clamp(bs, 0, 1)
+				br = math.deg(math.atan(math.tan(math.rad(bq) * 0.5) / bt) * 2)
 			end
-			if math.abs(bl.FieldOfView - bo) > 0.01 then
-				bl.FieldOfView = bo
+			if math.abs(bo.FieldOfView - br) > 0.01 then
+				bo.FieldOfView = br
 			end
 		elseif aP then
 			aP = false
 			if aQ then
-				bl.FieldOfView = aQ
+				bo.FieldOfView = aQ
 				aQ = nil
 			end
 		end
 	end
 
 	
-	local bl = ac.RenderStepped:Connect(bk)
+	local bo = ac.RenderStepped:Connect(bn)
 
 	function ae.postCamStep()
 		LPH_ATTRIBUTES(VM(NONE))
-		bk()
-		local bm = workspace.CurrentCamera
-		local bn = os.clock()
+		bn()
+		local bp = workspace.CurrentCamera
+		local bq = os.clock()
 
-		local bo = am("ESPSoundAlerts", false) and Drawing and bm
-		for bp = #a3, 1, -1 do
-			if bn - a3[bp].t > 2.0 then
-				table.remove(a3, bp)
+		local br = am("ESPSoundAlerts", false) and Drawing and bp
+		for bs = #a3, 1, -1 do
+			if bq - a3[bs].t > 2.0 then
+				table.remove(a3, bs)
 			end
 		end
-		if bo then
-			for bp, bq in ipairs(a3) do
-				local br, bs = bm:WorldToViewportPoint(bq.pos)
-				local bt = a4[bp]
-				if not bt then
-					local bu, bv = pcall(Drawing.new, "Circle")
-					if bu then
-						bv.Filled = false
-						bv.Thickness = 1.5
-						bv.Color = Color3.fromRGB(255, 190, 75)
-						a4[bp] = bv
-						bt = bv
+		if br then
+			for bs, bt in ipairs(a3) do
+				local bu, bv = bp:WorldToViewportPoint(bt.pos)
+				local bw = a4[bs]
+				if not bw then
+					local bx, by = pcall(Drawing.new, "Circle")
+					if bx then
+						by.Filled = false
+						by.Thickness = 1.5
+						by.Color = Color3.fromRGB(255, 190, 75)
+						a4[bs] = by
+						bw = by
 					end
 				end
-				if bt then
-					if bs and br.Z > 0 then
-						local bu = (bn - bq.t) / 2.0
-						bt.Position = Vector2.new(br.X, br.Y)
-						bt.Radius = 6 + bu * 14
-						bt.Transparency = math.clamp(1 - bu, 0, 1)
-						bt.Visible = true
+				if bw then
+					if bv and bu.Z > 0 then
+						local bx = (bq - bt.t) / 2.0
+						bw.Position = Vector2.new(bu.X, bu.Y)
+						bw.Radius = 6 + bx * 14
+						bw.Transparency = math.clamp(1 - bx, 0, 1)
+						bw.Visible = true
 					else
-						bt.Visible = false
+						bw.Visible = false
 					end
 				end
 			end
-			for bp = #a3 + 1, #a4 do
-				a4[bp].Visible = false
+			for bs = #a3 + 1, #a4 do
+				a4[bs].Visible = false
 			end
 		else
-			for bp, bq in ipairs(a4) do
-				bq.Visible = false
+			for bs, bt in ipairs(a4) do
+				bt.Visible = false
 			end
 		end
 	end
@@ -7212,32 +7252,32 @@ function ae.build(al)
 		a2()
 	end
 
-	function ae.recordAudioTest(bm, bn, bo)
-		bh(bm, bn, bo, true)
+	function ae.recordAudioTest(bp, bq, br)
+		bh(bp, bq, br, true)
 	end
 
 	function ae.unload()
-		if bl then
-			bl:Disconnect()
-			bl = nil
+		if bo then
+			bo:Disconnect()
+			bo = nil
 		end
-		for bm, bn in ipairs(a7) do
-			pcall(bn.Disconnect, bn)
+		for bp, bq in ipairs(a7) do
+			pcall(bq.Disconnect, bq)
 		end
 		table.clear(a7)
-		for bm, bn in ipairs(a4) do
-			pcall(bn.Remove, bn)
+		for bp, bq in ipairs(a4) do
+			pcall(bq.Remove, bq)
 		end
 		table.clear(a4)
-		for bm, bn in ipairs(a5) do
-			bd(bn)
+		for bp, bq in ipairs(a5) do
+			bd(bq)
 		end
 		table.clear(a5)
 		table.clear(a6)
-		local bm = workspace.CurrentCamera
-		local bn = bm and bm:FindFirstChild("VaultAudioProxies")
-		if bn then
-			pcall(bn.Destroy, bn)
+		local bp = workspace.CurrentCamera
+		local bq = bp and bp:FindFirstChild("VaultAudioProxies")
+		if bq then
+			pcall(bq.Destroy, bq)
 		end
 		a1()
 		aG()
