@@ -3223,253 +3223,265 @@ ae.FogShotRemote = ag and ag:FindFirstChild("FogShot")
 ae.FogCtlRemote = ag and ag:FindFirstChild("FogCtl")
 ae.WallReplayRemote = ag and ag:FindFirstChild("riMsARAjH3")
 
+local aj, ak = {}, -1
 function ae.findActiveViewmodels()
-	local aj = {}
-	local ak = nil
-	if filtergc then
-		local al, am = pcall(filtergc, "table", { Keys = { "weapon", "data", "time", "side" } }, false)
-		if al and type(am) == "table" then
-			ak = am
-		end
-	end
-	if not ak and getgc then
-		local al, am = pcall(getgc, true)
-		if al and type(am) == "table" then
-			ak = am
-		end
-	end
-	if type(ak) ~= "table" then
+	local al = os.clock()
+	if al - ak < 0.5 then
 		return aj
 	end
-	for al, am in ipairs(ak) do
-		if type(am) == "table" and rawget(am, "weapon") ~= nil and rawget(am, "side") ~= nil and rawget(am, "time") ~= nil then
-			local an = rawget(am, "data")
-			local ao = rawget(am, "conn")
-			if type(an) == "table" and rawget(an, "Fire") ~= nil and ao ~= nil then
-				local ap = rawget(am, "vm")
-				if ap == nil or (type(ap) == "table" and typeof(ap.gui) == "Instance" and ap.gui.Parent ~= nil) then
-					aj[#aj + 1] = am
+	ak = al
+	local am = {}
+	local an = nil
+	if filtergc then
+		local ao, ap = pcall(filtergc, "table", { Keys = { "weapon", "data", "time", "side" } }, false)
+		if ao and type(ap) == "table" then
+			an = ap
+		end
+	end
+	if not an and getgc then
+		local ao, ap = pcall(getgc, true)
+		if ao and type(ap) == "table" then
+			an = ap
+		end
+	end
+	if type(an) == "table" then
+		for ao, ap in ipairs(an) do
+			if type(ap) == "table" and rawget(ap, "weapon") ~= nil and rawget(ap, "side") ~= nil and rawget(ap, "time") ~= nil then
+				local aq = rawget(ap, "data")
+				local ar = rawget(ap, "conn")
+				if type(aq) == "table" and rawget(aq, "Fire") ~= nil and ar ~= nil then
+					local as = rawget(ap, "vm")
+					if as == nil or (type(as) == "table" and typeof(as.gui) == "Instance" and as.gui.Parent ~= nil) then
+						am[#am + 1] = ap
+					end
 				end
 			end
 		end
 	end
+	aj = am
 	return aj
 end
 
+local al, am = {}, -1
 function ae.findActiveRecoils()
-	local aj = {}
-	local ak = nil
+	local an = os.clock()
+	if an - am < 0.5 then
+		return al
+	end
+	am = an
+	local ao = {}
+	local ap = nil
 	if filtergc then
-		local al, am = pcall(filtergc, "table", { Keys = { "baseUp", "baseRight", "kicks", "cfg" } }, false)
-		if al and type(am) == "table" then
-			ak = am
+		local aq, ar = pcall(filtergc, "table", { Keys = { "baseUp", "baseRight", "kicks", "cfg" } }, false)
+		if aq and type(ar) == "table" then
+			ap = ar
 		end
 	end
-	if not ak and getgc then
-		local al, am = pcall(getgc, true)
-		if al and type(am) == "table" then
-			ak = am
+	if not ap and getgc then
+		local aq, ar = pcall(getgc, true)
+		if aq and type(ar) == "table" then
+			ap = ar
 		end
 	end
-	if type(ak) ~= "table" then
-		return aj
-	end
-	for al, am in ipairs(ak) do
-		if type(am) == "table" and rawget(am, "kicks") ~= nil and rawget(am, "cfg") ~= nil then
-			local an = rawget(am, "weapon")
-			if type(an) == "string" and an ~= "" then
-				aj[#aj + 1] = am
+	if type(ap) == "table" then
+		for aq, ar in ipairs(ap) do
+			if type(ar) == "table" and rawget(ar, "kicks") ~= nil and rawget(ar, "cfg") ~= nil then
+				local as = rawget(ar, "weapon")
+				if type(as) == "string" and as ~= "" then
+					ao[#ao + 1] = ar
+				end
 			end
 		end
 	end
-	return aj
+	al = ao
+	return al
 end
 
-local aj = setmetatable({}, { __mode = "k" })
-local ak = setmetatable({}, { __mode = "k" })
-local al = os.clock()
-local am = nil
+local an = setmetatable({}, { __mode = "k" })
+local ao = setmetatable({}, { __mode = "k" })
+local ap = os.clock()
+local aq = nil
 
 function ae.start()
-	for an, ao in ipairs(ab:GetPlayers()) do
-		if ao ~= ad and not aj[ao] then
-			aj[ao] = al
-			ak[ao] = true
+	for ar, as in ipairs(ab:GetPlayers()) do
+		if as ~= ad and not an[as] then
+			an[as] = ap
+			ao[as] = true
 		end
 	end
-	if not am then
-		am = ab.PlayerAdded:Connect(function(an)
-			if an ~= ad and not aj[an] then
-				aj[an] = os.clock()
-				ak[an] = false
+	if not aq then
+		aq = ab.PlayerAdded:Connect(function(ar)
+			if ar ~= ad and not an[ar] then
+				an[ar] = os.clock()
+				ao[ar] = false
 			end
 		end)
 	end
 end
 
 function ae.stop()
-	if am then
-		am:Disconnect()
-		am = nil
+	if aq then
+		aq:Disconnect()
+		aq = nil
 	end
 end
 
 function ae.track()
-	for an, ao in ipairs(ab:GetPlayers()) do
-		if ao ~= ad and not aj[ao] then
-			aj[ao] = os.clock()
-			ak[ao] = false
+	for ar, as in ipairs(ab:GetPlayers()) do
+		if as ~= ad and not an[as] then
+			an[as] = os.clock()
+			ao[as] = false
 		end
 	end
 end
 
-function ae.sessionTime(an)
-	local ao = aj[an]
-	if not ao then
+function ae.sessionTime(ar)
+	local as = an[ar]
+	if not as then
 		return 0, false
 	end
-	return math.max(0, os.clock() - ao), ak[an] == true
+	return math.max(0, os.clock() - as), ao[ar] == true
 end
 
-function ae.formatTime(an)
-	an = math.floor(an)
-	local ao = math.floor(an / 60)
-	local ap = an % 60
-	return string.format("%d:%02d", ao, ap)
+function ae.formatTime(ar)
+	ar = math.floor(ar)
+	local as = math.floor(ar / 60)
+	local at = ar % 60
+	return string.format("%d:%02d", as, at)
 end
 
 function ae.inMatch()
 	return ad:GetAttribute("LobbyState") == "Match"
 end
 
-function ae.getHead(an)
-	if not an then
+function ae.getHead(ar)
+	if not ar then
 		return nil
 	end
 	if ae.Rules and ae.Rules.Head then
-		local ao, ap = pcall(ae.Rules.Head, an)
-		if ao and typeof(ap) == "Instance" then
-			return ap
+		local as, at = pcall(ae.Rules.Head, ar)
+		if as and typeof(at) == "Instance" then
+			return at
 		end
 	end
-	local ao = an:GetAttribute("HN")
-	if type(ao) == "string" and ao ~= "" then
-		local ap = an:FindFirstChild(ao)
-		if ap then
-			return ap
+	local as = ar:GetAttribute("HN")
+	if type(as) == "string" and as ~= "" then
+		local at = ar:FindFirstChild(as)
+		if at then
+			return at
 		end
 	end
-	return an:FindFirstChild("Head")
+	return ar:FindFirstChild("Head")
 end
 
-function ae.getOwner(an)
-	if not an then
+function ae.getOwner(ar)
+	if not ar then
 		return nil
 	end
-	local ao = ab:GetPlayerFromCharacter(an)
-	if ao then
-		return ao
+	local as = ab:GetPlayerFromCharacter(ar)
+	if as then
+		return as
 	end
 	if ae.BodyIndex and ae.BodyIndex.ownerOf then
-		local ap, aq = pcall(ae.BodyIndex.ownerOf, an)
-		if ap and typeof(aq) == "Instance" then
-			return aq
+		local at, au = pcall(ae.BodyIndex.ownerOf, ar)
+		if at and typeof(au) == "Instance" then
+			return au
 		end
 	end
-	local ap = ae.BodyIndex and ae.BodyIndex.idOf and ae.BodyIndex.idOf(an)
-	if type(ap) == "number" and ap > 0 then
-		return ab:GetPlayerByUserId(ap)
+	local at = ae.BodyIndex and ae.BodyIndex.idOf and ae.BodyIndex.idOf(ar)
+	if type(at) == "number" and at > 0 then
+		return ab:GetPlayerByUserId(at)
 	end
 	return nil
 end
 
-function ae.isEnemy(an, ao, ap)
-	if ao == ad or (ad.Character and an == ad.Character) then
+function ae.isEnemy(ar, as, at)
+	if as == ad or (ad.Character and ar == ad.Character) then
 		return false
 	end
-	if ap then
+	if at then
 		return true
 	end
-	local aq = ad:GetAttribute("TeamId")
-	if aq == nil then
+	local au = ad:GetAttribute("TeamId")
+	if au == nil then
 		return true
 	end
-	local ar = (typeof(ao) == "Instance" and ao:GetAttribute("TeamId")) or an:GetAttribute("TeamId")
-	if ar == nil then
+	local av = (typeof(as) == "Instance" and as:GetAttribute("TeamId")) or ar:GetAttribute("TeamId")
+	if av == nil then
 		return true
 	end
-	return ar ~= aq
+	return av ~= au
 end
 
-function ae.isAlive(an)
-	if not an or not an.Parent then
+function ae.isAlive(ar)
+	if not ar or not ar.Parent then
 		return false
 	end
-	if an:GetAttribute("Dead") == true then
+	if ar:GetAttribute("Dead") == true then
 		return false
 	end
-	local ao = an:FindFirstChildOfClass("Humanoid")
-	return ao ~= nil and ao.Health > 0
+	local as = ar:FindFirstChildOfClass("Humanoid")
+	return as ~= nil and as.Health > 0
 end
 
-function ae.isSpawnProtected(an)
-	if not an then
+function ae.isSpawnProtected(ar)
+	if not ar then
 		return false
 	end
-	if an:GetAttribute("InSpawn") == true or an:GetAttribute("Protected") == true then
+	if ar:GetAttribute("InSpawn") == true or ar:GetAttribute("Protected") == true then
 		return true
 	end
-	if an:FindFirstChild("SpawnShieldGlow") ~= nil then
+	if ar:FindFirstChild("SpawnShieldGlow") ~= nil then
 		return true
 	end
-	local ao = an:FindFirstChildOfClass("Humanoid")
-	return ao ~= nil and ao:GetAttribute("Protected") == true
+	local as = ar:FindFirstChildOfClass("Humanoid")
+	return as ~= nil and as:GetAttribute("Protected") == true
 end
 
-function ae.getHP(an)
-	local ao = an and an:FindFirstChildOfClass("Humanoid")
-	if ao then
-		return ao.Health, ao.MaxHealth
+function ae.getHP(ar)
+	local as = ar and ar:FindFirstChildOfClass("Humanoid")
+	if as then
+		return as.Health, as.MaxHealth
 	end
 	return 0, 100
 end
 
 function ae.getBodyFolder()
 	if ae.BodyIndex and ae.BodyIndex.folder then
-		local an, ao = pcall(ae.BodyIndex.folder)
-		if an and typeof(ao) == "Instance" and ao.Parent then
-			return ao
+		local ar, as = pcall(ae.BodyIndex.folder)
+		if ar and typeof(as) == "Instance" and as.Parent then
+			return as
 		end
 	end
 	return nil
 end
 
-function ae.collectTargets(an)
+function ae.collectTargets(ar)
 	LPH_ATTRIBUTES(VM(NONE))
-	local ao = an.players ~= false
-	local ap = an.dummies == true
-	local aq = an.ignoreTeam == true
+	local as = ar.players ~= false
+	local at = ar.dummies == true
+	local au = ar.ignoreTeam == true
 
-	local ar = {}
-	local as = {}
-	local at = {}
+	local av = {}
+	local aw = {}
+	local ax = {}
 
 	
-	local au = ae.getBodyFolder()
-	if ao and au then
-		for av, aw in ipairs(au:GetChildren()) do
-			if aw:IsA("Model") and not as[aw] and ae.isAlive(aw) then
-				local ax = ae.BodyIndex and ae.BodyIndex.idOf and ae.BodyIndex.idOf(aw)
-				local ay = ae.getOwner(aw)
-				if ay ~= ad and (ax or ay) and ae.isEnemy(aw, ay, aq) then
-					as[aw] = true
-					if ay then
-						at[ay] = true
+	local ay = ae.getBodyFolder()
+	if as and ay then
+		for az, aA in ipairs(ay:GetChildren()) do
+			if aA:IsA("Model") and not aw[aA] and ae.isAlive(aA) then
+				local aB = ae.BodyIndex and ae.BodyIndex.idOf and ae.BodyIndex.idOf(aA)
+				local aC = ae.getOwner(aA)
+				if aC ~= ad and (aB or aC) and ae.isEnemy(aA, aC, au) then
+					aw[aA] = true
+					if aC then
+						ax[aC] = true
 					end
-					ar[#ar + 1] = {
-						model = aw,
-						player = ay,
-						bodyId = ax,
+					av[#av + 1] = {
+						model = aA,
+						player = aC,
+						bodyId = aB,
 						isFogBody = true,
 						kind = "Player",
 					}
@@ -3479,17 +3491,17 @@ function ae.collectTargets(an)
 	end
 
 	
-	if ao then
-		for av, aw in ipairs(ab:GetPlayers()) do
-			if aw ~= ad and not at[aw] then
-				local ax = aw.Character
-				if ax and not as[ax] and ax:IsDescendantOf(workspace) and ae.isAlive(ax) then
-					if ae.isEnemy(ax, aw, aq) then
-						as[ax] = true
-						at[aw] = true
-						ar[#ar + 1] = {
-							model = ax,
-							player = aw,
+	if as then
+		for az, aA in ipairs(ab:GetPlayers()) do
+			if aA ~= ad and not ax[aA] then
+				local aB = aA.Character
+				if aB and not aw[aB] and aB:IsDescendantOf(workspace) and ae.isAlive(aB) then
+					if ae.isEnemy(aB, aA, au) then
+						aw[aB] = true
+						ax[aA] = true
+						av[#av + 1] = {
+							model = aB,
+							player = aA,
 							bodyId = nil,
 							isFogBody = false,
 							kind = "Player",
@@ -3501,14 +3513,14 @@ function ae.collectTargets(an)
 	end
 
 	
-	if ap then
-		local av = workspace:FindFirstChild("Dummies")
-		if av then
-			for aw, ax in ipairs(av:GetChildren()) do
-				if ax:IsA("Model") and not as[ax] and ae.isAlive(ax) and ae.isEnemy(ax, nil, aq) then
-					as[ax] = true
-					ar[#ar + 1] = {
-						model = ax,
+	if at then
+		local az = workspace:FindFirstChild("Dummies")
+		if az then
+			for aA, aB in ipairs(az:GetChildren()) do
+				if aB:IsA("Model") and not aw[aB] and ae.isAlive(aB) and ae.isEnemy(aB, nil, au) then
+					aw[aB] = true
+					av[#av + 1] = {
+						model = aB,
 						player = nil,
 						bodyId = nil,
 						isFogBody = false,
@@ -3519,55 +3531,55 @@ function ae.collectTargets(an)
 		end
 	end
 
-	return ar
+	return av
 end
 
 function ae.currentWeaponName()
-	local an = ad:GetAttribute("HudAmmo")
-	if type(an) == "string" and an ~= "" then
-		local ao = string.match(an, "^([^:]+):")
-		if ao and ao ~= "" then
-			return ao
+	local ar = ad:GetAttribute("HudAmmo")
+	if type(ar) == "string" and ar ~= "" then
+		local as = string.match(ar, "^([^:]+):")
+		if as and as ~= "" then
+			return as
 		end
 	end
-	local ao = ad.Character
-	local ap = ao and ao:GetAttribute("Weapon3P")
-	if type(ap) == "string" and ap ~= "" then
-		return ap
+	local as = ad.Character
+	local at = as and as:GetAttribute("Weapon3P")
+	if type(at) == "string" and at ~= "" then
+		return at
 	end
 	return nil
 end
 
 function ae.currentWeaponStats()
-	local an = ae.currentWeaponName()
-	if not an or not ae.Rules or not ae.Rules.Weapons then
-		return nil, an
+	local ar = ae.currentWeaponName()
+	if not ar or not ae.Rules or not ae.Rules.Weapons then
+		return nil, ar
 	end
-	return ae.Rules.Weapons[an], an
+	return ae.Rules.Weapons[ar], ar
 end
 
-local an = setmetatable({}, { __mode = "k" })
+local ar = setmetatable({}, { __mode = "k" })
 
-function ae.velocity(ao, ap)
-	local aq = ap and (ap:FindFirstChild("HumanoidRootPart") or ap:FindFirstChild("Torso") or ap.PrimaryPart)
-	if not aq then
+function ae.velocity(as, at)
+	local au = at and (at:FindFirstChild("HumanoidRootPart") or at:FindFirstChild("Torso") or at.PrimaryPart)
+	if not au then
 		return Vector3.zero
 	end
-	local ar = aq.AssemblyLinearVelocity
-	local as = os.clock()
-	local at = an[ao]
-	local au = aq.Position
-	if at then
-		local av = as - at.t
-		if av > 0.005 and av < 0.25 then
-			local aw = (au - at.p) / av
-			if ar.Magnitude < 0.5 and aw.Magnitude > 0.5 and aw.Magnitude < 80 then
-				ar = aw
+	local av = au.AssemblyLinearVelocity
+	local aw = os.clock()
+	local ax = ar[as]
+	local ay = au.Position
+	if ax then
+		local az = aw - ax.t
+		if az > 0.005 and az < 0.25 then
+			local aA = (ay - ax.p) / az
+			if av.Magnitude < 0.5 and aA.Magnitude > 0.5 and aA.Magnitude < 80 then
+				av = aA
 			end
 		end
 	end
-	an[ao] = { p = au, t = as }
-	return ar
+	ar[as] = { p = ay, t = aw }
+	return av
 end
 
 return ae
@@ -5375,6 +5387,7 @@ function ac.build(ad)
 	aj:AddToggle("firerateenabled", { Text = "Custom firerate", Default = false })
 	aj:AddSlider("fireratemult", { Text = "Firerate", Default = 1.25, Min = 0.5, Max = 3, Rounding = 2, Suffix = "x" })
 	aj:AddToggle("forceauto", { Text = "Force auto", Default = false })
+	aj:AddToggle("bgreload", { Text = "Background reload", Default = false })
 	aj:AddSlider("adsmult", { Text = "ADS speed", Default = 1, Min = 1, Max = 4, Rounding = 1, Suffix = "x" })
 	aj:AddToggle("nokickback", { Text = "No kickback", Default = false })
 	aj:AddToggle("noviewbob", { Text = "No viewbob", Default = false })
@@ -5961,12 +5974,57 @@ function ac.build(ad)
 	end
 
 	local aL = 0
+	local aM = {}
+	local function aN()
+		LPH_ATTRIBUTES(VM(NONE))
+		if not ae("bgreload", false) or not ab.inMatch() then
+			return
+		end
+		local aO = ab.FireRemote
+		if not aO or ah:GetAttribute("KillCamOn") == true then
+			return
+		end
+		local aP = ah:GetAttribute("HudAmmo")
+		if type(aP) ~= "string" then
+			return
+		end
+		local aQ, aR, aS = string.match(aP, "^([^:]+):(-?%d+)/(-?%d+)")
+		if not aQ then
+			aQ, aR = string.match(aP, "^([^:]+):(-?%d+)")
+		end
+		local aT = tonumber(aR)
+		local aU = tonumber(aS)
+		if not aQ or not aT then
+			return
+		end
+		if aU ~= nil and aU <= 0 then
+			return
+		end
+		local aV = aM[aQ]
+		local aW = ab.BodyViewR6 and ab.BodyViewR6.GUNS and ab.BodyViewR6.GUNS[aQ]
+		if aW and aW.Fire and type(aW.Fire.Magazine) == "number" then
+			aV = aW.Fire.Magazine
+		elseif not aV or aT > aV then
+			aV = aT
+			aM[aQ] = aT
+		end
+		if aV and aT < aV then
+			local aX = os.clock()
+			if aX - aL >= 0.4 then
+				aL = aX
+				pcall(aO.FireServer, aO, "Reload")
+			end
+		end
+	end
+
+	local aO = 0
 	function ac.step()
 		ay()
+		aN()
 		ac.updateTracers()
-		local aM = os.clock()
-		if aM - aL >= 0.15 then
-			aL = aM
+		local aP = os.clock()
+		if aP - aO >= 0.15 then
+			aO = aP
 			ac.refreshHitboxes()
 		end
 	end
@@ -5976,19 +6034,19 @@ function ac.build(ad)
 	end
 
 	function ac.unload()
-		for aM in pairs(aq) do
-			av(aM)
+		for aP in pairs(aq) do
+			av(aP)
 		end
-		for aM in pairs(ar) do
-			aw(aM)
+		for aP in pairs(ar) do
+			aw(aP)
 		end
 		table.clear(am)
 		table.clear(an)
 		aI()
-		local aM = workspace.CurrentCamera
-		local aN = aM and aM:FindFirstChild("VaultTracers")
-		if aN then
-			aN:Destroy()
+		local aP = workspace.CurrentCamera
+		local aQ = aP and aP:FindFirstChild("VaultTracers")
+		if aQ then
+			aQ:Destroy()
 		end
 		aK()
 	end
@@ -6085,9 +6143,9 @@ function ae.build(al)
 	at:AddToggle("ESPDummies", { Text = "Dummies", Default = true })
 	at:AddToggle("ESPIgnoreTeam", { Text = "Ignore team", Default = false })
 	at:AddSlider("ESPMaxDistance", { Text = "Max distance", Default = 0, Min = 0, Max = 1500, Rounding = 0, Suffix = " studs" })
-	at:AddToggle("ESPFogAudio", { Text = "Footstep / Sound ESP", Default = false })
+	at:AddToggle("ESPFogAudio", { Text = "Track hidden (footsteps)", Default = false })
 	at:AddToggle("ESPFogGuess", { Text = "Guess hidden names", Default = true })
-	at:AddSlider("ESPFogDuration", { Text = "Sound fade time", Default = 3.5, Min = 1, Max = 8, Rounding = 1, Suffix = "s" })
+	at:AddSlider("ESPFogDuration", { Text = "Hidden timeout", Default = 5, Min = 1, Max = 15, Rounding = 1, Suffix = "s" })
 	at:AddToggle("ESPSoundAlerts", { Text = "Gunshot alerts", Default = false })
 
 	local au = ao.ESP:AddLeftGroupbox("Boxes")
@@ -6536,52 +6594,107 @@ function ae.build(al)
 	local a5 = {}
 	local a6 = {}
 	local a7 = {}
-	local a8 = {}
-	local a9 = setmetatable({}, { __mode = "k" })
-	local b = 16
+	local a8 = setmetatable({}, { __mode = "k" })
+	local a9 = 16
+	local b = { Chams = { Enabled = false }, HealthBar = { Enabled = false }, Skeleton = { Enabled = false } }
 
-	local function ba(bb)
-		local bc = bb and bb.Parent
-		if not bc then
+	local function ba()
+		local bb = workspace.CurrentCamera
+		if not bb then
 			return nil
 		end
-		if bc:IsA("Attachment") then
-			return bc.WorldPosition
-		elseif bc:IsA("BasePart") then
-			return bc.Position
-		elseif bc:IsA("Model") then
-			local bd, be = pcall(bc.GetPivot, bc)
-			if bd then
-				return be.Position
+		local bc = bb:FindFirstChild("VaultAudioProxies")
+		if not bc then
+			bc = Instance.new("Folder")
+			bc.Name = "VaultAudioProxies"
+			bc.Parent = bb
+		end
+		return bc
+	end
+
+	local function bb()
+		local bc = Instance.new("Model")
+		bc.Name = "FogAudioProxy"
+		local bd = Instance.new("Part")
+		bd.Name = "Torso"
+		bd.Anchored = true
+		bd.CanCollide = false
+		bd.CanQuery = false
+		bd.CanTouch = false
+		bd.CastShadow = false
+		bd.Transparency = 0.99
+		bd.Size = Vector3.new(2.2, 5.2, 1.5)
+		bd.Parent = bc
+		bc.PrimaryPart = bd
+		local be = ba()
+		if be then
+			bc.Parent = be
+		end
+		return bc
+	end
+
+	local function bc(bd)
+		local be = ba()
+		if not bd.proxy or not bd.proxy.Parent then
+			bd.proxy = bb()
+		elseif be and bd.proxy.Parent ~= be then
+			bd.proxy.Parent = be
+		end
+		local bf = bd.kind == "Step" and (bd.pos + Vector3.new(0, 2.7, 0)) or bd.pos
+		if bd.proxy and bd.proxy.PrimaryPart then
+			bd.proxy.PrimaryPart.CFrame = CFrame.new(bf)
+		end
+	end
+
+	local function bd(be)
+		if be.proxy then
+			pcall(be.proxy.Destroy, be.proxy)
+			be.proxy = nil
+		end
+	end
+
+	local function be(bf)
+		local bg = bf and bf.Parent
+		if not bg then
+			return nil
+		end
+		if bg:IsA("Attachment") then
+			return bg.WorldPosition
+		elseif bg:IsA("BasePart") then
+			return bg.Position
+		elseif bg:IsA("Model") then
+			local bh, bi = pcall(bg.GetPivot, bg)
+			if bh then
+				return bi.Position
 			end
 		end
 		return nil
 	end
 
-	local function bb(bc, bd)
-		local be = ap.Character
-		local bf = be and (be:FindFirstChild("HumanoidRootPart") or be.PrimaryPart)
-		if bf and (bc - bf.Position).Magnitude < 5.5 then
+	local function bf(bg, bh)
+		local bi = ap.Character
+		local bj = bi and (bi:FindFirstChild("HumanoidRootPart") or bi.PrimaryPart)
+		if bj and (bg - bj.Position).Magnitude < 5.5 then
 			return true
 		end
-		local bg = ap:GetAttribute("TeamId")
-		for bh, bi in ipairs(ab:GetPlayers()) do
-			if bi ~= ap and bi.Character then
-				local bj = bi.Character:FindFirstChild("HumanoidRootPart") or bi.Character.PrimaryPart
-				if bj and (bc - bj.Position).Magnitude < 7.0 then
-					local bk = (bg ~= nil and bi:GetAttribute("TeamId") == bg)
-					if bk or not bd then
+		local bk = ap:GetAttribute("TeamId")
+		for bl, bm in ipairs(ab:GetPlayers()) do
+			if bm ~= ap and bm.Character then
+				local bn = bm.Character:FindFirstChild("HumanoidRootPart") or bm.Character.PrimaryPart
+				if bn and (bg - bn.Position).Magnitude < 7.0 then
+					local bo = (bk ~= nil and bm:GetAttribute("TeamId") == bk)
+					if bo or not bh then
 						return true
 					end
 				end
 			end
 		end
-		if not bd then
-			local bh = ad.getBodyFolder()
-			if bh then
-				for bi, bj in ipairs(bh:GetChildren()) do
-					local bk = bj:FindFirstChild("HumanoidRootPart") or bj.PrimaryPart
-					if bk and (bc - bk.Position).Magnitude < 7.0 then
+		if not bh then
+			local bl = ad.getBodyFolder()
+			if bl then
+				for bm, bn in ipairs(bl:GetChildren()) do
+					local bo = bn:FindFirstChild("HumanoidRootPart") or bn.PrimaryPart
+					if bo and (bg - bo.Position).Magnitude < 7.0 then
 						return true
 					end
 				end
@@ -6590,187 +6703,194 @@ function ae.build(al)
 		return false
 	end
 
-	local function bc(bd, be, bf)
-		if bf and typeof(bf) == "Instance" and bf:IsA("Player") then
-			return "~" .. bf.DisplayName .. " (?)"
+	local function bg(bh, bi, bj)
+		if bj and typeof(bj) == "Instance" and bj:IsA("Player") then
+			return "~" .. bj.DisplayName .. " (?)"
 		end
 		if not am("ESPFogGuess", true) then
 			return "?"
 		end
-		local bg = math.huge
-		local bh = nil
-		for bi, bj in pairs(a7) do
-			local bk = be - bj.t
-			if bk >= 0 and bk <= 15 then
-				local bl = (bd - bj.pos).Magnitude
-				local bm = 12 + bk * 24
-				if bl <= bm then
-					local bn = bl + bk * 4
-					if bn < bg then
-						bg = bn
-						bh = bj
+		local bk = math.huge
+		local bl = nil
+		for bm, bn in pairs(a6) do
+			local bo = bi - bn.t
+			if bo >= 0 and bo <= 15 then
+				local bp = (bh - bn.pos).Magnitude
+				local bq = 12 + bo * 24
+				if bp <= bq then
+					local br = bp + bo * 4
+					if br < bk then
+						bk = br
+						bl = bn
 					end
 				end
 			else
-				a7[bi] = nil
+				a6[bm] = nil
 			end
 		end
-		if bh then
-			return "~" .. bh.name .. " (?)"
+		if bl then
+			return "~" .. bl.name .. " (?)"
 		end
 		return "?"
 	end
 
-	local function bd(be, bf, bg, bh)
-		if typeof(be) ~= "Vector3" then
+	local function bh(bi, bj, bk, bl)
+		if typeof(bi) ~= "Vector3" then
 			return
 		end
 		if not am("ESPFogAudio", false) then
 			return
 		end
-		if bb(be, bh) then
+		if bf(bi, bl) then
 			return
 		end
-		local bi = os.clock()
-		local bj = bc(be, bi, bg)
-		local bk = nil
-		local bl = 9.0
-		for bm, bn in ipairs(a5) do
-			local bo = (bn.pos - be).Magnitude
-			if bo < bl then
-				bl = bo
-				bk = bn
+		local bm = os.clock()
+		local bn = bg(bi, bm, bk)
+		local bo = nil
+		local bp = 9.0
+		for bq, br in ipairs(a5) do
+			local bs = (br.pos - bi).Magnitude
+			if bs < bp then
+				bp = bs
+				bo = br
 			end
 		end
-		if bk then
-			bk.pos = be
-			bk.t = bi
-			bk.kind = bf or bk.kind
-			if bj ~= "?" or not bk.label or bk.label == "?" then
-				bk.label = bj
+		if bo then
+			bo.pos = bi
+			bo.t = bm
+			bo.kind = bj or bo.kind
+			if bn ~= "?" or not bo.label or bo.label == "?" then
+				bo.label = bn
 			end
+			bc(bo)
 		else
-			a5[#a5 + 1] = {
-				pos = be,
-				t = bi,
-				kind = bf or "Step",
-				label = bj,
+			local bq = {
+				pos = bi,
+				t = bm,
+				kind = bj or "Step",
+				label = bn,
+				proxy = nil,
 			}
-			if #a5 > b then
-				table.remove(a5, 1)
+			bc(bq)
+			a5[#a5 + 1] = bq
+			if #a5 > a9 then
+				local br = table.remove(a5, 1)
+				if br then
+					bd(br)
+				end
 			end
 		end
 	end
 
-	local function be(bf)
-		if not bf or not bf:IsA("Sound") or a9[bf] or bf.Looped then
+	local function bi(bj)
+		if not bj or not bj:IsA("Sound") or a8[bj] or bj.Looped then
 			return
 		end
-		a9[bf] = true
-		local bg = 0
-		local function bh()
-			if not am("ESPFogAudio", false) or bf.Looped then
+		a8[bj] = true
+		local bk = 0
+		local function bl()
+			if not am("ESPFogAudio", false) or bj.Looped then
 				return
 			end
-			local bi = os.clock()
-			if bi - bg < 0.12 then
+			local bm = os.clock()
+			if bm - bk < 0.12 then
 				return
 			end
-			local bj = ba(bf)
-			if not bj then
+			local bn = be(bj)
+			if not bn then
 				return
 			end
-			bg = bi
-			local bk = bf.Parent and bf.Parent.Name or ""
-			local bl = bf.SoundGroup and bf.SoundGroup.Name or ""
-			local bm = "Sound"
-			if bk == "FootstepEmitter" or bl == "Footsteps" then
-				bm = "Step"
-			elseif bl == "Weapons" then
-				bm = "Shot"
+			bk = bm
+			local bo = bj.Parent and bj.Parent.Name or ""
+			local bp = bj.SoundGroup and bj.SoundGroup.Name or ""
+			local bq = "Sound"
+			if bo == "FootstepEmitter" or bp == "Footsteps" then
+				bq = "Step"
+			elseif bp == "Weapons" then
+				bq = "Shot"
 			end
-			local bn = nil
-			local bo = bf.Parent
-			while bo and bo ~= workspace do
-				if bo:IsA("Model") then
-					bn = ad.getOwner(bo)
-					if bn and not ad.isEnemy(bo, bn, am("ESPIgnoreTeam", false)) then
+			local br = nil
+			local bs = bj.Parent
+			while bs and bs ~= workspace do
+				if bs:IsA("Model") then
+					br = ad.getOwner(bs)
+					if br and not ad.isEnemy(bs, br, am("ESPIgnoreTeam", false)) then
 						return
 					end
 					break
 				end
-				bo = bo.Parent
+				bs = bs.Parent
 			end
-			bd(bj, bm, bn, false)
+			bh(bn, bq, br, false)
 		end
-		a8[#a8 + 1] = bf.Played:Connect(bh)
-		a8[#a8 + 1] = bf:GetPropertyChangedSignal("IsPlaying"):Connect(function()
-			if bf.IsPlaying then
-				bh()
+		a7[#a7 + 1] = bj.Played:Connect(bl)
+		a7[#a7 + 1] = bj:GetPropertyChangedSignal("IsPlaying"):Connect(function()
+			if bj.IsPlaying then
+				bl()
 			end
 		end)
 	end
 
-	for bf, bg in ipairs(workspace:GetDescendants()) do
-		if bg:IsA("Sound") then
-			be(bg)
+	for bj, bk in ipairs(workspace:GetDescendants()) do
+		if bk:IsA("Sound") then
+			bi(bk)
 		end
 	end
-	a8[#a8 + 1] = workspace.DescendantAdded:Connect(function(bf)
-		if bf:IsA("Sound") then
-			be(bf)
+	a7[#a7 + 1] = workspace.DescendantAdded:Connect(function(bj)
+		if bj:IsA("Sound") then
+			bi(bj)
 		end
 	end)
 
 	if ad.GunFxRemote and ad.GunFxRemote:IsA("RemoteEvent") then
-		a8[#a8 + 1] = ad.GunFxRemote.OnClientEvent:Connect(function(bf, bg)
-			if bf and bf == ap.Character then
+		a7[#a7 + 1] = ad.GunFxRemote.OnClientEvent:Connect(function(bj, bk)
+			if bj and bj == ap.Character then
 				return
 			end
-			if typeof(bg) == "Vector3" then
-				a3[#a3 + 1] = { pos = bg, t = os.clock() }
+			if typeof(bk) == "Vector3" then
+				a3[#a3 + 1] = { pos = bk, t = os.clock() }
 				if #a3 > 12 then
 					table.remove(a3, 1)
 				end
-				local bh = typeof(bf) == "Instance" and ad.getOwner(bf) or nil
-				if not bh or ad.isEnemy(bf, bh, am("ESPIgnoreTeam", false)) then
-					bd(bg, "Shot", bh, true)
+				local bl = typeof(bj) == "Instance" and ad.getOwner(bj) or nil
+				if not bl or ad.isEnemy(bj, bl, am("ESPIgnoreTeam", false)) then
+					bh(bk, "Shot", bl, true)
 				end
 			end
 		end)
 	end
 
 	if ad.FogShotRemote and ad.FogShotRemote:IsA("RemoteEvent") then
-		a8[#a8 + 1] = ad.FogShotRemote.OnClientEvent:Connect(function(bf, bg, bh)
-			local bi = (type(bf) == "number" and bf) or (type(bg) == "number" and bg) or nil
-			local bj = (typeof(bg) == "Vector3" and bg) or (typeof(bf) == "Vector3" and bf) or (typeof(bh) == "Vector3" and bh) or nil
-			if not bj and type(bg) == "table" then
-				bj = bg.origin or bg.pos
+		a7[#a7 + 1] = ad.FogShotRemote.OnClientEvent:Connect(function(bj, bk, bl)
+			local bm = (type(bj) == "number" and bj) or (type(bk) == "number" and bk) or nil
+			local bn = (typeof(bk) == "Vector3" and bk) or (typeof(bj) == "Vector3" and bj) or (typeof(bl) == "Vector3" and bl) or nil
+			if not bn and type(bk) == "table" then
+				bn = bk.origin or bk.pos
 			end
-			local bk = bi and ab:GetPlayerByUserId(bi) or nil
-			if bj then
-				bd(bj, "Shot", bk, true)
+			local bo = bm and ab:GetPlayerByUserId(bm) or nil
+			if bn then
+				bh(bn, "Shot", bo, true)
 			end
 		end)
 	end
 
 	if ad.FogCtlRemote and ad.FogCtlRemote:IsA("RemoteEvent") then
-		a8[#a8 + 1] = ad.FogCtlRemote.OnClientEvent:Connect(function(bf, bg, bh, bi)
-			if bf == "ghost" then
-				local bj = (typeof(bg) == "Vector3" and bg) or (typeof(bh) == "Vector3" and bh) or (typeof(bi) == "Vector3" and bi)
-				local bk = (type(bg) == "number" and bg) or (type(bh) == "number" and bh)
-				local bl = bk and ab:GetPlayerByUserId(bk) or nil
-				if bj then
-					bd(bj, "Step", bl, true)
+		a7[#a7 + 1] = ad.FogCtlRemote.OnClientEvent:Connect(function(bj, bk, bl, bm)
+			if bj == "ghost" then
+				local bn = (typeof(bk) == "Vector3" and bk) or (typeof(bl) == "Vector3" and bl) or (typeof(bm) == "Vector3" and bm)
+				local bo = (type(bk) == "number" and bk) or (type(bl) == "number" and bl)
+				local bp = bo and ab:GetPlayerByUserId(bo) or nil
+				if bn then
+					bh(bn, "Step", bp, true)
 				end
 			end
 		end)
 	end
 
 	if ad.WallReplayRemote and ad.WallReplayRemote:IsA("RemoteEvent") then
-		a8[#a8 + 1] = ad.WallReplayRemote.OnClientEvent:Connect(function(bf, bg, bh)
-			if typeof(bh) == "Vector3" then
-				bd(bh, "Impact", nil, false)
+		a7[#a7 + 1] = ad.WallReplayRemote.OnClientEvent:Connect(function(bj, bk, bl)
+			if typeof(bl) == "Vector3" then
+				bh(bl, "Impact", nil, false)
 			end
 		end)
 	end
@@ -6779,32 +6899,68 @@ function ae.build(al)
 		if not as then
 			return
 		end
-		local bf = am("ESPMaster", false)
-		as.Enabled = bf
+		local bj = am("ESPMaster", false)
+		as.Enabled = bj
 		as.Players = false
 		as.LocalPlayer = false
 		as.MaxDistance = tonumber(an("ESPMaxDistance", 0)) or 0
 		as.FlagProvider = am("ESPFlags", false) and aD or nil
 
-		local bg = am("ESPIgnoreTeam", false)
-		local bh = am("ESPDummies", true)
-		as.CollectTargets = function(bi)
-			if not bf then
+		local bk = am("ESPIgnoreTeam", false)
+		local bl = am("ESPDummies", true)
+		as.CollectTargets = function(bm)
+			if not bj then
 				return
 			end
-			local bj = ad.collectTargets({
+			local bn = os.clock()
+			local bo = ad.collectTargets({
 				players = true,
-				dummies = bh,
-				ignoreTeam = bg,
+				dummies = bl,
+				ignoreTeam = bk,
 			})
-			for bk, bl in ipairs(bj) do
-				local bm = bl.model
-				local bn = bl.player and bl.player.DisplayName or bm.Name
-				bi[bm] = {
-					name = bn,
-					owner = bl.player,
+			for bp, bq in ipairs(bo) do
+				local br = bq.model
+				local bs = bq.player and bq.player.DisplayName or br.Name
+				bm[br] = {
+					name = bs,
+					owner = bq.player,
 					Cheap = false,
 				}
+				local bt = br:FindFirstChild("HumanoidRootPart") or br:FindFirstChild("Torso") or br.PrimaryPart
+				if bt then
+					a6[bq.player or bq.bodyId or br] = {
+						name = bs,
+						pos = bt.Position,
+						t = bn,
+					}
+				end
+			end
+
+			local bp = math.clamp(tonumber(an("ESPFogDuration", 5)) or 5, 1, 15)
+			if am("ESPFogAudio", false) then
+				for bq = #a5, 1, -1 do
+					local br = a5[bq]
+					if bn - br.t > bp then
+						bd(br)
+						table.remove(a5, bq)
+					else
+						bc(br)
+						if br.proxy and br.proxy.Parent then
+							bm[br.proxy] = {
+								name = string.format("%s [%s]", br.label or "?", br.kind or "Step"),
+								Cheap = false,
+								NonHuman = true,
+								NoStatus = true,
+								Config = b,
+							}
+						end
+					end
+				end
+			elseif #a5 > 0 then
+				for bq, br in ipairs(a5) do
+					bd(br)
+				end
+				table.clear(a5)
 			end
 		end
 
@@ -6864,41 +7020,41 @@ function ae.build(al)
 		end
 	end
 
-	local bf = 0
+	local bj = 0
 	function ae.step()
 		LPH_ATTRIBUTES(VM(NONE))
-		local bg = os.clock()
-		if bg - bf >= 0.15 then
-			bf = bg
+		local bk = os.clock()
+		if bk - bj >= 0.15 then
+			bj = bk
 			ae.applyESP()
 			a2()
 
 			
-			local bh = ad.collectTargets({
+			local bl = ad.collectTargets({
 				players = true,
 				dummies = am("ESPDummies", true),
 				ignoreTeam = am("ESPIgnoreTeam", false),
 			})
-			for bi, bj in ipairs(bh) do
-				local bk = bj.model
-				local bl = bk:FindFirstChild("HumanoidRootPart") or bk:FindFirstChild("Torso") or bk.PrimaryPart
-				if bl then
-					local bm = bj.player or bj.bodyId or bk
-					local bn = bj.player and bj.player.DisplayName or bk.Name
-					a7[bm] = {
-						name = bn,
-						pos = bl.Position,
-						t = bg,
+			for bm, bn in ipairs(bl) do
+				local bo = bn.model
+				local bp = bo:FindFirstChild("HumanoidRootPart") or bo:FindFirstChild("Torso") or bo.PrimaryPart
+				if bp then
+					local bq = bn.player or bn.bodyId or bo
+					local br = bn.player and bn.player.DisplayName or bo.Name
+					a6[bq] = {
+						name = br,
+						pos = bp.Position,
+						t = bk,
 					}
 				end
 			end
 		end
 
-		local bh = am("fullbright", false)
-		local bi = am("customlighting", false)
-		if bh or bi then
+		local bl = am("fullbright", false)
+		local bm = am("customlighting", false)
+		if bl or bm then
 			aF()
-			if bi then
+			if bm then
 				aq.Brightness = tonumber(an("worldbrightness", 3)) or 3
 				aq.ClockTime = tonumber(an("worldclock", 12)) or 12
 				aq.GlobalShadows = am("worldshadows", false)
@@ -6907,7 +7063,7 @@ function ae.build(al)
 				aq.ColorShift_Top = an("worldcolorshift", Color3.fromRGB(255, 255, 255))
 				aq.ExposureCompensation = tonumber(an("worldexposure", 0.2)) or 0.2
 			end
-			if bh then
+			if bl then
 				aq.Ambient = Color3.fromRGB(220, 220, 220)
 				aq.OutdoorAmbient = Color3.fromRGB(220, 220, 220)
 				aq.Brightness = math.max(3.5, aq.Brightness)
@@ -6946,21 +7102,21 @@ function ae.build(al)
 		end
 
 		if am("customsky", false) then
-			local bj = ah[an("skybox", "Default")]
-			local bk = aq:FindFirstChildOfClass("Sky")
-			if bk and bj then
+			local bn = ah[an("skybox", "Default")]
+			local bo = aq:FindFirstChildOfClass("Sky")
+			if bo and bn then
 				if not aH then
 					aH = {
-						Bk = bk.SkyboxBk,
-						Dn = bk.SkyboxDn,
-						Ft = bk.SkyboxFt,
-						Lf = bk.SkyboxLf,
-						Rt = bk.SkyboxRt,
-						Up = bk.SkyboxUp,
+						Bk = bo.SkyboxBk,
+						Dn = bo.SkyboxDn,
+						Ft = bo.SkyboxFt,
+						Lf = bo.SkyboxLf,
+						Rt = bo.SkyboxRt,
+						Up = bo.SkyboxUp,
 					}
 				end
-				bk.SkyboxBk, bk.SkyboxDn, bk.SkyboxFt, bk.SkyboxLf, bk.SkyboxRt, bk.SkyboxUp = bj, bj, bj, bj, bj, bj
-			elseif not bj then
+				bo.SkyboxBk, bo.SkyboxDn, bo.SkyboxFt, bo.SkyboxLf, bo.SkyboxRt, bo.SkyboxUp = bn, bn, bn, bn, bn, bn
+			elseif not bn then
 				aI()
 			end
 		elseif aH then
@@ -6968,150 +7124,86 @@ function ae.build(al)
 		end
 	end
 
-	local function bg()
-		local bh = workspace.CurrentCamera
-		if not bh then
+	local function bk()
+		local bl = workspace.CurrentCamera
+		if not bl then
 			return
 		end
-		local bi = am("nofovoverride", false)
-		if bi then
+		local bm = am("nofovoverride", false)
+		if bm then
 			if not aP then
-				aQ = bh.FieldOfView
+				aQ = bl.FieldOfView
 				aP = true
 			end
 			if ap:GetAttribute("KillCamOn") == true or ap:GetAttribute("InGameMenu") == true then
 				return
 			end
-			local bj = math.clamp(tonumber(an("customfov", 90)) or 90, 60, 120)
-			for bk, bl in ipairs(ad.findActiveViewmodels()) do
-				if rawget(bl, "hipFov") ~= nil then
-					bl.hipFov = bj
-				end
+			local bn = math.clamp(tonumber(an("customfov", 90)) or 90, 60, 120)
+			local bo = bn
+			local bp = ap:GetAttribute("FPAimK")
+			if not am("nozoomfov", false) and type(bp) == "number" and bp > 0.02 then
+				local bq = 1 + 0.15 * math.clamp(bp, 0, 1)
+				bo = math.deg(math.atan(math.tan(math.rad(bn) * 0.5) / bq) * 2)
 			end
-			local bk = bj
-			local bl = ap:GetAttribute("FPAimK")
-			if not am("nozoomfov", false) and type(bl) == "number" and bl > 0.02 then
-				local bm = 1 + 0.15 * math.clamp(bl, 0, 1)
-				bk = math.deg(math.atan(math.tan(math.rad(bj) * 0.5) / bm) * 2)
-			end
-			if math.abs(bh.FieldOfView - bk) > 0.01 then
-				bh.FieldOfView = bk
+			if math.abs(bl.FieldOfView - bo) > 0.01 then
+				bl.FieldOfView = bo
 			end
 		elseif aP then
 			aP = false
 			if aQ then
-				bh.FieldOfView = aQ
+				bl.FieldOfView = aQ
 				aQ = nil
 			end
 		end
 	end
 
 	
-	local bh = ac.RenderStepped:Connect(bg)
+	local bl = ac.RenderStepped:Connect(bk)
 
 	function ae.postCamStep()
 		LPH_ATTRIBUTES(VM(NONE))
-		bg()
-		local bi = workspace.CurrentCamera
-		local bj = os.clock()
+		bk()
+		local bm = workspace.CurrentCamera
+		local bn = os.clock()
 
-		local bk = am("ESPMaster", false) and am("ESPFogAudio", false) and Drawing and bi
-		local bl = math.clamp(tonumber(an("ESPFogDuration", 3.5)) or 3.5, 1, 8)
-		for bm = #a5, 1, -1 do
-			if bj - a5[bm].t > bl then
-				table.remove(a5, bm)
+		local bo = am("ESPSoundAlerts", false) and Drawing and bm
+		for bp = #a3, 1, -1 do
+			if bn - a3[bp].t > 2.0 then
+				table.remove(a3, bp)
 			end
 		end
-		if bk then
-			local bm = bi.CFrame.Position
-			for bn, bo in ipairs(a5) do
-				local bp = a6[bn]
-				if not bp then
-					local bq, br = pcall(Drawing.new, "Square")
-					local bs, bt = pcall(Drawing.new, "Text")
-					if bq and bs then
-						br.Filled = false
-						br.Thickness = 1.5
-						br.Color = Color3.fromRGB(255, 210, 90)
-						bt.Center = true
-						bt.Outline = true
-						bt.Size = 13
-						bt.Color = Color3.fromRGB(255, 230, 140)
-						bp = { box = br, text = bt }
-						a6[bn] = bp
+		if bo then
+			for bp, bq in ipairs(a3) do
+				local br, bs = bm:WorldToViewportPoint(bq.pos)
+				local bt = a4[bp]
+				if not bt then
+					local bu, bv = pcall(Drawing.new, "Circle")
+					if bu then
+						bv.Filled = false
+						bv.Thickness = 1.5
+						bv.Color = Color3.fromRGB(255, 190, 75)
+						a4[bp] = bv
+						bt = bv
 					end
 				end
-				if bp then
-					local bq, br = bi:WorldToViewportPoint(bo.pos)
-					if br and bq.Z > 0 then
-						local bs = math.clamp((bj - bo.t) / bl, 0, 1)
-						local bt = math.clamp(1 - bs, 0.15, 1)
-						local bu = math.clamp(220 / math.max(bq.Z, 8), 8, 22)
-						bp.box.Size = Vector2.new(bu, bu)
-						bp.box.Position = Vector2.new(bq.X - bu * 0.5, bq.Y - bu * 0.5)
-						bp.box.Transparency = bt
-						bp.box.Visible = true
-
-						local bv = math.floor((bo.pos - bm).Magnitude)
-						bp.text.Text = string.format("%s [%s] %dm", bo.label or "?", bo.kind or "Step", bv)
-						bp.text.Position = Vector2.new(bq.X, bq.Y - bu * 0.5 - 15)
-						bp.text.Transparency = bt
-						bp.text.Visible = true
+				if bt then
+					if bs and br.Z > 0 then
+						local bu = (bn - bq.t) / 2.0
+						bt.Position = Vector2.new(br.X, br.Y)
+						bt.Radius = 6 + bu * 14
+						bt.Transparency = math.clamp(1 - bu, 0, 1)
+						bt.Visible = true
 					else
-						bp.box.Visible = false
-						bp.text.Visible = false
+						bt.Visible = false
 					end
 				end
 			end
-			for bn = #a5 + 1, #a6 do
-				a6[bn].box.Visible = false
-				a6[bn].text.Visible = false
+			for bp = #a3 + 1, #a4 do
+				a4[bp].Visible = false
 			end
 		else
-			for bm, bn in ipairs(a6) do
-				bn.box.Visible = false
-				bn.text.Visible = false
-			end
-		end
-
-		local bm = am("ESPSoundAlerts", false) and Drawing and bi
-		for bn = #a3, 1, -1 do
-			if bj - a3[bn].t > 2.0 then
-				table.remove(a3, bn)
-			end
-		end
-		if bm then
-			for bn, bo in ipairs(a3) do
-				local bp, bq = bi:WorldToViewportPoint(bo.pos)
-				local br = a4[bn]
-				if not br then
-					local bs, bt = pcall(Drawing.new, "Circle")
-					if bs then
-						bt.Filled = false
-						bt.Thickness = 1.5
-						bt.Color = Color3.fromRGB(255, 190, 75)
-						a4[bn] = bt
-						br = bt
-					end
-				end
-				if br then
-					if bq and bp.Z > 0 then
-						local bs = (bj - bo.t) / 2.0
-						br.Position = Vector2.new(bp.X, bp.Y)
-						br.Radius = 6 + bs * 14
-						br.Transparency = math.clamp(1 - bs, 0, 1)
-						br.Visible = true
-					else
-						br.Visible = false
-					end
-				end
-			end
-			for bn = #a3 + 1, #a4 do
-				a4[bn].Visible = false
-			end
-		else
-			for bn, bo in ipairs(a4) do
-				bo.Visible = false
+			for bp, bq in ipairs(a4) do
+				bq.Visible = false
 			end
 		end
 	end
@@ -7120,26 +7212,33 @@ function ae.build(al)
 		a2()
 	end
 
+	function ae.recordAudioTest(bm, bn, bo)
+		bh(bm, bn, bo, true)
+	end
+
 	function ae.unload()
-		if bh then
-			bh:Disconnect()
-			bh = nil
+		if bl then
+			bl:Disconnect()
+			bl = nil
 		end
-		for bi, bj in ipairs(a8) do
-			pcall(bj.Disconnect, bj)
+		for bm, bn in ipairs(a7) do
+			pcall(bn.Disconnect, bn)
 		end
-		table.clear(a8)
-		for bi, bj in ipairs(a4) do
-			pcall(bj.Remove, bj)
+		table.clear(a7)
+		for bm, bn in ipairs(a4) do
+			pcall(bn.Remove, bn)
 		end
 		table.clear(a4)
-		for bi, bj in ipairs(a6) do
-			pcall(bj.box.Remove, bj.box)
-			pcall(bj.text.Remove, bj.text)
+		for bm, bn in ipairs(a5) do
+			bd(bn)
 		end
-		table.clear(a6)
 		table.clear(a5)
-		table.clear(a7)
+		table.clear(a6)
+		local bm = workspace.CurrentCamera
+		local bn = bm and bm:FindFirstChild("VaultAudioProxies")
+		if bn then
+			pcall(bn.Destroy, bn)
+		end
 		a1()
 		aG()
 		aI()
