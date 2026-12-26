@@ -32,59 +32,72 @@ local function g()
 	end
 end
 
-local function h(i, j)
-	local k
+local function h(i)
+	if not getgc then
+		return {}
+	end
+	local j, k = pcall(getgc, i or false)
+	if j and type(k) == "table" then
+		return k
+	end
+	return {}
+end
+
+local function i(j, k)
+	local l
 	if filtergc then
-		local l = filtergc("function", { Name = i, IgnoreExecutor = true }, false)
-		if type(l) == "table" then
-			for m, n in l do
-				if type(n) == "function" then
-					local o = debug.info(n, "s")
-					if not j or (o and string.find(o, j, 1, true)) then
-						return n
+		local m, n = pcall(filtergc, "function", { Name = j, IgnoreExecutor = true }, false)
+		if m then
+			if type(n) == "table" then
+				for o, p in n do
+					if type(p) == "function" then
+						local q = debug.info(p, "s")
+						if not k or (q and string.find(q, k, 1, true)) then
+							return p
+						end
 					end
 				end
+			elseif type(n) == "function" then
+				return n
 			end
-		elseif type(l) == "function" then
-			return l
 		end
 	end
-	for l, m in getgc(false) do
-		if type(m) == "function" and islclosure(m) and not (isexecutorclosure and isexecutorclosure(m)) and debug.info(m, "n") == i then
-			local n = debug.info(m, "s")
-			if not j or (n and string.find(n, j, 1, true)) then
-				k = m
+	for m, n in h(false) do
+		if type(n) == "function" and islclosure(n) and not (isexecutorclosure and isexecutorclosure(n)) and debug.info(n, "n") == j then
+			local o = debug.info(n, "s")
+			if not k or (o and string.find(o, k, 1, true)) then
+				l = n
 				break
 			end
 		end
 	end
-	return k
+	return l
 end
 
 
-local function i(j)
-	local k = {}
-	local l = 0
-	for m in j do
-		l += 1
+local function j(k)
+	local l = {}
+	local m = 0
+	for n in k do
+		m += 1
 	end
-	for m, n in getgc(false) do
-		if l == 0 then
+	for n, o in h(false) do
+		if m == 0 then
 			break
 		end
-		if type(n) == "function" and islclosure(n) then
-			local o = debug.info(n, "n")
-			local p = o and j[o]
-			if p and not k[o] and not (isexecutorclosure and isexecutorclosure(n)) then
-				local q = debug.info(n, "s")
-				if q and string.find(q, p, 1, true) then
-					k[o] = n
-					l -= 1
+		if type(o) == "function" and islclosure(o) then
+			local p = debug.info(o, "n")
+			local q = p and k[p]
+			if q and not l[p] and not (isexecutorclosure and isexecutorclosure(o)) then
+				local r = debug.info(o, "s")
+				if r and string.find(r, q, 1, true) then
+					l[p] = o
+					m -= 1
 				end
 			end
 		end
 	end
-	return k
+	return l
 end
 
 return {
@@ -92,8 +105,8 @@ return {
 	wrap = d,
 	hook = f,
 	restoreAll = g,
-	findGcFunction = h,
-	findGcFunctions = i,
+	findGcFunction = i,
+	findGcFunctions = j,
 }
 end function a.a()local c=a.cache.a if not c then c={c=b()}a.cache.a=c end return c.c end end do local function b()
 local function c(d)
